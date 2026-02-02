@@ -2,66 +2,223 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#4CAF50">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#d32f2f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>简单PWA</title>
-    <link rel="stylesheet" href="style.css">
+    <title>养基宝 - 基金实时估值</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
-    <div class="container">
-        <h1>🐔 PWA应用</h1>
-        <p>这是一个最简单的PWA移动端网页</p>
+    <div id="app">
+        <!-- 顶部状态栏 -->
+        <header class="header">
+            <div class="header-content">
+                <h1>养基宝</h1>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="icon-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 4v6h-6M1 20v-6h6"/>
+                            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                        </svg>
+                    </button>
+                    <button id="themeBtn" class="icon-btn">
+                        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
 
-        <div class="card">
-            <h2>功能特点</h2>
-            <ul>
-                <li>✓ 离线可用</li>
-                <li>✓ 可添加到主屏幕</li>
-                <li>✓ 移动端友好</li>
-            </ul>
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 自选基金页面 -->
+            <div id="favoritePage" class="page active">
+                <!-- 搜索框 -->
+                <div class="search-box">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="搜索基金代码/名称" autocomplete="off">
+                    <button id="clearSearch" class="clear-btn" style="display:none">✕</button>
+                </div>
+
+                <!-- 搜索结果 -->
+                <div id="searchResults" class="search-results" style="display:none"></div>
+
+                <!-- 市场概览 -->
+                <div class="market-overview">
+                    <div class="overview-card" data-index="sh">
+                        <span class="label">上证指数</span>
+                        <div class="index-values">
+                            <span class="change">--</span>
+                            <span class="price">--</span>
+                            <span class="change-rate">--</span>
+                        </div>
+                    </div>
+                    <div class="overview-card" data-index="sz">
+                        <span class="label">深证成指</span>
+                        <div class="index-values">
+                            <span class="change">--</span>
+                            <span class="price">--</span>
+                            <span class="change-rate">--</span>
+                        </div>
+                    </div>
+                    <div class="overview-card" data-index="cy">
+                        <span class="label">创业板指</span>
+                        <div class="index-values">
+                            <span class="change">--</span>
+                            <span class="price">--</span>
+                            <span class="change-rate">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 自选基金列表 -->
+                <div class="section-header">
+                    <h2>我的自选</h2>
+                    <span id="updateTime" class="update-time"></span>
+                </div>
+
+                <div id="favoriteList" class="fund-list">
+                    <div class="empty-state">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                        </svg>
+                        <p>暂无自选基金</p>
+                        <p class="hint">点击上方搜索添加</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 计算器页面 -->
+            <div id="calculatorPage" class="page">
+                <h2 class="page-title">收益计算器</h2>
+                <div class="calculator">
+                    <div class="form-group">
+                        <label>基金代码</label>
+                        <select id="calcFundSelect">
+                            <option value="">请选择基金</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>持有份额</label>
+                        <input type="number" id="calcShares" placeholder="输入份额" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>持仓成本</label>
+                        <input type="number" id="calcCost" placeholder="输入单位净值" step="0.0001">
+                    </div>
+                    <button id="calcBtn" class="btn-primary">计算收益</button>
+
+                    <div id="calcResult" class="calc-result" style="display:none">
+                        <div class="result-row">
+                            <span>当前估值</span>
+                            <span id="resultValue" class="result-value">--</span>
+                        </div>
+                        <div class="result-row">
+                            <span>持有金额</span>
+                            <span id="resultAmount" class="result-amount">--</span>
+                        </div>
+                        <div class="result-row">
+                            <span>成本金额</span>
+                            <span id="resultCost">--</span>
+                        </div>
+                        <div class="result-row total">
+                            <span>预估盈亏</span>
+                            <span id="resultProfit">--</span>
+                        </div>
+                        <div class="result-row">
+                            <span>盈亏比例</span>
+                            <span id="resultRate">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置页面 -->
+            <div id="settingsPage" class="page">
+                <h2 class="page-title">设置</h2>
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <span>暗黑模式</span>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>红涨绿跌</span>
+                        <label class="switch">
+                            <input type="checkbox" id="colorModeToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>清空自选</span>
+                        <button id="clearFavoriteBtn" class="btn-danger">清空</button>
+                    </div>
+                    <div class="setting-item">
+                        <span>关于</span>
+                        <span class="value">v1.0.0</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="tab-bar">
+            <button class="tab-item active" data-page="favorite">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <span>自选</span>
+            </button>
+            <button class="tab-item" data-page="calculator">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/>
+                    <line x1="16" y1="14" x2="16" y2="14"/>
+                    <line x1="8" y1="14" x2="8" y2="14"/>
+                    <line x1="12" y1="14" x2="12" y2="14"/>
+                    <line x1="16" y1="18" x2="16" y2="18"/>
+                    <line x1="8" y1="18" x2="8" y2="18"/>
+                    <line x1="12" y1="18" x2="12" y2="18"/>
+                </svg>
+                <span>计算器</span>
+            </button>
+            <button class="tab-item" data-page="settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                </svg>
+                <span>设置</span>
+            </button>
+        </nav>
+
+        <!-- 加载提示 -->
+        <div id="loadingToast" class="toast" style="display:none">
+            <div class="toast-content">
+                <div class="spinner"></div>
+                <span id="loadingText">加载中...</span>
+            </div>
         </div>
-
-        <div class="card">
-            <h2>使用方法</h2>
-            <p>在手机浏览器中打开此页面，然后选择"添加到主屏幕"</p>
-        </div>
-
-        <button id="refreshBtn">刷新内容</button>
-        <p id="status"></p>
     </div>
 
-    <script>
-        // 检查Service Worker支持
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
-                .then(reg => console.log('SW注册成功'))
-                .catch(err => console.log('SW注册失败', err));
-        }
-
-        // 检查在线状态
-        function updateStatus() {
-            const status = document.getElementById('status');
-            if (navigator.onLine) {
-                status.textContent = '🟢 在线';
-                status.className = 'online';
-            } else {
-                status.textContent = '🔴 离线';
-                status.className = 'offline';
-            }
-        }
-
-        window.addEventListener('online', updateStatus);
-        window.addEventListener('offline', updateStatus);
-        updateStatus();
-
-        // 刷新按钮
-        document.getElementById('refreshBtn').addEventListener('click', () => {
-            location.reload();
-        });
-    </script>
+    <script src="js/storage.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
